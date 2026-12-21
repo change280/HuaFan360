@@ -1,4 +1,3 @@
-import './styles/main.css';
 import { TOUR_NODES, NODE_MAP, ZONES, getPanoUrls } from './data/tourData.js';
 import { StreetViewEngine } from './engine/StreetViewEngine.js';
 import { Minimap } from './ui/Minimap.js';
