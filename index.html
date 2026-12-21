@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101211" />
+  <title>華梵禮儀會館｜10F 360° 實景空間導覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-bleed WebGL 360 Viewport -->
+    <div id="viewer" class="viewer-canvas" aria-label="華梵會館 10 樓 360 度實景空間導覽"></div>
+
+    <!-- Projected 2D floor navigation pills -->
+    <div id="nav-labels" class="nav-labels" aria-hidden="false"></div>
+
+    <!-- Subtle top & bottom readability veils (non-blocking) -->
+    <div class="veil-top" aria-hidden="true"></div>
+    <div class="veil-bottom" aria-hidden="true"></div>
+
+    <!-- Initial loading veil -->
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">載入 10F 實景空間中…</p>
+    </div>
+
+    <!-- Top HUD Bar -->
+    <header class="hud-top">
+      <div class="brand-card">
+        <div class="brand-header">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <circle cx="14" cy="14" r="12.5" stroke="#cba471" stroke-width="1.4" />
+              <path d="M14 5.5C18.5 5.5 21.5 9.2 21.5 13.5C21.5 18.2 17.8 21.5 13.5 21.5C9.5 21.5 6.8 18.4 6.8 14.8C6.8 11.4 9.5 9 12.6 9C15.4 9 17.5 11.1 17.5 13.8C17.5 16 15.8 17.6 13.7 17.6C11.9 17.6 10.6 16.3 10.6 14.6" stroke="#cba471" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="brand-titles">
+            <span class="brand-kicker">華梵禮儀會館 · 10F 空間導覽</span>
+            <h1 id="scene-title" class="scene-title">10F 梯廳・沙發接待區</h1>
+          </div>
+          <button id="btn-info-toggle" class="icon-chip" type="button" title="展開／收合空間簡介" aria-label="展開或收合空間簡介">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M5 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+        <p id="scene-desc" class="scene-desc is-collapsed">
+          出梯即可見溫潤大理石主牆與獨立沙發休憩座，沉靜雅緻的飯店式迎賓氛圍。
+        </p>
+      </div>
+
+      <nav class="top-actions" aria-label="導覽工具">
+        <button id="btn-scenes" class="pill-btn" type="button">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="2.5" y="3.5" width="6" height="5.5" rx="1.2" />
+            <rect x="11.5" y="3.5" width="6" height="5.5" rx="1.2" />
+            <rect x="2.5" y="11" width="6" height="5.5" rx="1.2" />
+            <rect x="11.5" y="11" width="6" height="5.5" rx="1.2" />
+          </svg>
+          <span>全部點位</span>
+          <span class="badge-count">18</span>
+        </button>
+
+        <button id="btn-share" class="pill-btn" type="button" title="複製目前視角連結">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M13 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+            <path d="M5 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+            <path d="M13 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+            <path d="M7.2 8.7l3.6-2.4M7.2 11.3l3.6 2.4" stroke-linecap="round" />
+          </svg>
+          <span class="hide-sm">分享視角</span>
+        </button>
+
+        <button id="btn-help" class="pill-btn" type="button" title="操作說明">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="10" cy="10" r="7.5" />
+            <path d="M8 7.8a2.1 2.1 0 0 1 4 .6c0 1.4-2 1.8-2 3.1" stroke-linecap="round" />
+            <circle cx="10" cy="14.3" r="0.8" fill="currentColor" stroke="none" />
+          </svg>
+          <span class="hide-sm">說明</span>
+        </button>
+
+        <a class="cta-btn" href="https://www.wf119.com.tw/hall-tour" target="_blank" rel="noopener">
+          預約參觀
+        </a>
+      </nav>
+    </header>
+
+    <!-- Bottom-Left Interactive 10F Minimap (Google Maps Style) -->
+    <aside id="minimap-widget" class="minimap-widget" aria-label="10 樓互動平面圖">
+      <div class="minimap-header">
+        <span class="minimap-title">10F 平面導覽</span>
+        <div class="minimap-header-actions">
+          <button id="btn-minimap-size" class="mini-icon-btn" type="button" title="放大／縮小平面圖" aria-label="放大或縮小平面圖">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12.5 3.5h4v4M7.5 16.5h-4v-4M16.5 3.5l-5 5M3.5 16.5l5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button id="btn-minimap-collapse" class="mini-icon-btn" type="button" title="收合平面圖" aria-label="收合平面圖">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 10h10" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="minimap-body" class="minimap-body"></div>
+      <div class="minimap-footer">
+        <span id="minimap-status" class="minimap-status">點擊任一點位即可移動</span>
+        <span class="minimap-legend"><i class="legend-win"></i>景觀窗</span>
+      </div>
+    </aside>
+
+    <!-- Collapsed Minimap Reopen Pill -->
+    <button id="btn-minimap-open" class="minimap-reopen is-hidden" type="button">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M3 5.5l4.5-2 5 2 4.5-2v11l-4.5 2-5-2-4.5 2v-11Z" stroke-linejoin="round" />
+        <path d="M7.5 3.5v11M12.5 5.5v11" />
+      </svg>
+      <span>10F 平面圖</span>
+    </button>
+
+    <!-- Bottom-Center Contextual Lighting/Blinds Switcher (1002 & 1007) -->
+    <div id="variant-bar" class="variant-bar is-hidden" role="group" aria-label="禮廳採光與門扉模式">
+      <span class="variant-label">空間氛圍</span>
+      <div id="variant-buttons" class="variant-buttons"></div>
+    </div>
+
+    <!-- Bottom-Right Street View Control Stack -->
+    <div class="controls-right" aria-label="視角控制">
+      <button id="btn-compass" class="ctrl-btn compass-btn" type="button" title="重置面向北方">
+        <svg id="compass-needle" viewBox="0 0 36 36" width="28" height="28">
+          <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+          <polygon points="18,5 21.5,18 18,15.5 14.5,18" fill="#cba471" />
+          <polygon points="18,31 21.5,18 18,20.5 14.5,18" fill="rgba(255,255,255,0.45)" />
+        </svg>
+      </button>
+
+      <div class="ctrl-group">
+        <button id="btn-zoom-in" class="ctrl-btn" type="button" title="放大 (+)" aria-label="放大">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 4.5v11M4.5 10h11" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ctrl-divider"></div>
+        <button id="btn-zoom-out" class="ctrl-btn" type="button" title="縮小 (-)" aria-label="縮小">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4.5 10h11" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <button id="btn-autorotate" class="ctrl-btn" type="button" title="自動環顧" aria-label="切換自動環顧" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M16 10a6 6 0 1 1-1.7-4.2" stroke-linecap="round" />
+          <path d="M16 4.5v3.2h-3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="ctrl-btn" type="button" title="全螢幕檢視" aria-label="切換全螢幕">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Subtle bottom hint pill (auto-fades after first interaction) -->
+    <div id="walk-hint" class="walk-hint">
+      拖曳環顧 · 點擊地面箭頭或地板前行 · 滾輪縮放
+    </div>
+
+    <!-- Collapsible Scene Drawer -->
+    <div id="scene-drawer-backdrop" class="modal-backdrop is-hidden">
+      <section class="scene-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">
+        <header class="drawer-header">
+          <div>
+            <span class="drawer-kicker">10F ALL WAYPOINTS</span>
+            <h2 id="drawer-heading" class="drawer-title">十樓全區實景導覽點位</h2>
+          </div>
+          <button id="btn-drawer-close" class="icon-chip" type="button" aria-label="關閉點位選單">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div id="zone-tabs" class="zone-tabs" role="tablist"></div>
+        <div id="scene-grid" class="scene-grid"></div>
+      </section>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-backdrop" class="modal-backdrop is-hidden">
+      <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-heading">
+        <header class="help-header">
+          <div>
+            <span class="drawer-kicker">NAVIGATION GUIDE</span>
+            <h2 id="help-heading" class="help-title">操作方式說明</h2>
+          </div>
+          <button id="btn-help-close" class="icon-chip dark" type="button" aria-label="關閉說明">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+        <div class="help-body">
+          <div class="help-item">
+            <strong>環顧四周</strong>
+            <p>按住滑鼠左鍵或單指拖曳畫面，即可 360° 自由觀看空間細節。</p>
+          </div>
+          <div class="help-item">
+            <strong>流暢移動（街景模式）</strong>
+            <p>點擊地面上的方向箭頭、標籤，或直接點擊走廊地板，即可平滑前進至下一個位置並維持行進方向。</p>
+          </div>
+          <div class="help-item">
+            <strong>縮放與平面圖</strong>
+            <p>滾動滑鼠滾輪或雙指開合可放大縮小；左下角「10F 平面圖」即時顯示您的所在位置與視角方向，點擊任一點位可快速移動。</p>
+          </div>
+          <div class="help-item">
+            <strong>鍵盤快捷鍵</strong>
+            <p><code>W A S D</code> 依方向行走 · <code>方向鍵</code> 環顧四周 · <code>+ / -</code> 縮放視野。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
