@@ -215,6 +215,30 @@ export class StreetViewEngine {
     this.sphereB.visible = false;
     this.scene.add(this.sphereB);
 
+    // 3D Nadir Logo disc (covers tripod base crisply across all panoramas)
+    const nadirGeo = new THREE.PlaneGeometry(1.58, 1.58);
+    nadirGeo.rotateX(-Math.PI / 2);
+    const nadirTex = this.textureLoader.load('./assets/nadir-logo.png', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = this.maxAnisotropy;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+    });
+    this.nadirMat = new THREE.MeshBasicMaterial({
+      map: nadirTex,
+      transparent: true,
+      opacity: 0.98,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.nadirMesh = new THREE.Mesh(nadirGeo, this.nadirMat);
+    this.nadirMesh.position.set(0, FLOOR_Y - 0.01, 0);
+    this.nadirMesh.rotation.y = Math.PI / 2;
+    this.nadirMesh.renderOrder = 5;
+    this.scene.add(this.nadirMesh);
+
     // Floor navigation group
     this.navGroup = new THREE.Group();
     this.navGroup.renderOrder = 10;
@@ -305,8 +329,8 @@ export class StreetViewEngine {
         this.targetYaw -= dx * sensitivity;
         this.targetPitch = THREE.MathUtils.clamp(
           this.targetPitch + dy * sensitivity,
-          -78,
-          78
+          -89,
+          82
         );
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.lastInteractionAt = performance.now();
@@ -375,9 +399,9 @@ export class StreetViewEngine {
       } else if (e.key === 'ArrowRight') {
         this.targetYaw += 14;
       } else if (e.key === 'ArrowUp') {
-        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + 10, -78, 78);
+        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + 10, -89, 82);
       } else if (e.key === 'ArrowDown') {
-        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch - 10, -78, 78);
+        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch - 10, -89, 82);
       } else if (e.key === '+' || e.key === '=') {
         this.zoomBy(-8);
       } else if (e.key === '-' || e.key === '_') {
@@ -548,6 +572,10 @@ export class StreetViewEngine {
     }
     this.chevronEntries = [];
 
+    if (this.nadirMesh && node) {
+      this.nadirMesh.rotation.y = Math.PI / 2 - (node.initialYaw || 0) * DEG2RAD;
+    }
+
     if (!node || !node.links) return;
 
     for (const link of node.links) {
@@ -616,20 +644,31 @@ export class StreetViewEngine {
 
     this.callbacks.onLoadingChange?.(true);
 
-    // Load low-res first for instant display, then upgrade smoothly to 4K WebP
+    // Load low-res first for instant display, falling back to high-res directly if low-res doesn't exist
     try {
-      const lowTex = await this._loadTexture(node.pano, 'low');
-      this.matA.map = lowTex;
+      let initialTex = null;
+      let loadedHighAlready = false;
+      try {
+        initialTex = await this._loadTexture(node.pano, 'low');
+      } catch {
+        initialTex = await this._loadTexture(node.pano, 'high');
+        loadedHighAlready = true;
+      }
+
+      this.matA.map = initialTex;
       this.matA.needsUpdate = true;
       this._rebuildNavChevrons(node);
       this.callbacks.onNodeChange?.(node, this.currentVariantId);
+      this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
       this.callbacks.onLoadingChange?.(false);
 
-      const highTex = await this._loadTexture(node.pano, 'high');
-      if (this.currentNodeId === node.id && this.currentPanoKey === node.pano) {
-        this.matA.map = highTex;
-        this.matA.needsUpdate = true;
-        this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
+      if (!loadedHighAlready) {
+        const highTex = await this._loadTexture(node.pano, 'high');
+        if (this.currentNodeId === node.id && this.currentPanoKey === node.pano) {
+          this.matA.map = highTex;
+          this.matA.needsUpdate = true;
+          this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
+        }
       }
       this._preloadNeighbors(node.id);
     } catch (err) {
@@ -680,9 +719,14 @@ export class StreetViewEngine {
     } else {
       try {
         nextTex = await this._loadTexture(targetPano, 'low');
-      } catch (err) {
-        this.isTransitioning = false;
-        return;
+      } catch {
+        try {
+          nextTex = await this._loadTexture(targetPano, 'high');
+          upgradedAlready = true;
+        } catch (err) {
+          this.isTransitioning = false;
+          return;
+        }
       }
     }
 

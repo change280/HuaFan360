@@ -161,8 +161,9 @@ function renderSceneGrid() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `scene-card ${isCurrent ? 'is-current' : ''}`;
+    const urls = getPanoUrls(node.pano);
     card.innerHTML = `
-      <img class="scene-card-thumb" src="${getPanoUrls(node.pano).thumb}" alt="${node.name}" loading="lazy" />
+      <img class="scene-card-thumb" src="${urls.thumb}" onerror="this.onerror=null;this.src='${urls.high}'" alt="${node.name}" loading="lazy" />
       ${isCurrent ? '<span class="scene-card-badge">目前所在</span>' : ''}
       <div class="scene-card-body">
         <h3 class="scene-card-title">${node.name}</h3>
