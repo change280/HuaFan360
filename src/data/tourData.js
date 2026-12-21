@@ -38,7 +38,7 @@ export const TOUR_NODES = [
   },
   {
     id: 'hall-east',
-    pano: 'p16b',
+    pano: 'p16',
     name: '公共接待大廳・東側',
     shortName: '接待大廳（東）',
     zone: 'public',
