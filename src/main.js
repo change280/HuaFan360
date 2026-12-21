@@ -114,6 +114,8 @@ function renderVariantBar(node, activeVariantId) {
   }
   walkHintEl.classList.add('is-faded');
   variantBar.classList.remove('is-hidden');
+  const labelEl = variantBar.querySelector('.variant-label');
+  if (labelEl) labelEl.textContent = node.variantLabel || '空間氛圍';
   variantButtonsEl.innerHTML = '';
   for (const v of node.variants) {
     const btn = document.createElement('button');

@@ -139,7 +139,7 @@ export class StreetViewEngine {
     this.targetYaw = 0;
     this.targetPitch = 0;
     this.targetFov = 74;
-    this.minFov = 38;
+    this.minFov = 22;
     this.maxFov = 95;
 
     // Interaction state
@@ -488,21 +488,21 @@ export class StreetViewEngine {
     }
   }
 
-  async _loadTexture(panoKey, res = 'high') {
-    const cacheKey = `${panoKey}:${res}`;
+  async _loadTexture(panoKey, res = 'high', customUrl = null) {
+    const cacheKey = customUrl ? `url:${customUrl}` : `${panoKey}:${res}`;
     const existing = this.textureCache.get(cacheKey);
     if (existing) return existing;
 
-    const url = getPanoUrls(panoKey)[res];
+    const url = customUrl || getPanoUrls(panoKey)[res];
     const promise = new Promise((resolve, reject) => {
       this.textureLoader.load(
         url,
         (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.anisotropy = this.maxAnisotropy;
-          tex.minFilter = THREE.LinearFilter;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
           tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
+          tex.generateMipmaps = true;
           tex.needsUpdate = true;
           this.textureCache.set(cacheKey, tex);
           resolve(tex);
@@ -521,10 +521,12 @@ export class StreetViewEngine {
   _preloadNeighbors(nodeId) {
     const node = NODE_MAP[nodeId];
     if (!node) return;
-    // Preload variants of current room first
+    // Preload variants of current room first (skip heavy compare-only custom URLs until clicked)
     if (node.variants) {
       for (const v of node.variants) {
-        this._loadTexture(v.pano, 'high').catch(() => {});
+        if (!v.url) {
+          this._loadTexture(v.pano, 'high').catch(() => {});
+        }
       }
     }
     // Preload connected neighbor high-res textures in background
@@ -627,6 +629,7 @@ export class StreetViewEngine {
       if (this.currentNodeId === node.id && this.currentPanoKey === node.pano) {
         this.matA.map = highTex;
         this.matA.needsUpdate = true;
+        this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
       }
       this._preloadNeighbors(node.id);
     } catch (err) {
@@ -737,7 +740,7 @@ export class StreetViewEngine {
     this.isTransitioning = true;
     let nextTex;
     try {
-      nextTex = await this._loadTexture(variant.pano, 'high');
+      nextTex = await this._loadTexture(variant.pano, 'high', variant.url || null);
     } catch {
       this.isTransitioning = false;
       return;
@@ -787,6 +790,16 @@ export class StreetViewEngine {
     this.callbacks.onAutoRotateChange?.(enabled);
   }
 
+  getActiveTextureInfo() {
+    const img = this.matA?.map?.image;
+    const maxTex = this.renderer?.capabilities?.maxTextureSize || 0;
+    const natW = img ? img.naturalWidth || img.width || 0 : 0;
+    const natH = img ? img.naturalHeight || img.height || 0 : 0;
+    const effectiveW = maxTex && natW > maxTex ? maxTex : natW;
+    const effectiveH = maxTex && natW > maxTex ? Math.round((natH * maxTex) / natW) : natH;
+    return { natW, natH, effectiveW, effectiveH, maxTex };
+  }
+
   getWorldHeading() {
     const node = NODE_MAP[this.currentNodeId];
     if (!node) return 0;
@@ -828,6 +841,7 @@ export class StreetViewEngine {
     this.transition = null;
 
     this.callbacks.onNodeChange?.(tr.targetNode, this.currentVariantId);
+    this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
 
     // Upgrade to 4K high-res in background if we transitioned with low-res
     if (!tr.upgradedAlready) {
