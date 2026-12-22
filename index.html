@@ -46,32 +46,13 @@
             </svg>
           </span>
           <div class="brand-titles">
-            <span class="brand-kicker">華梵禮儀會館 · 10F 空間導覽</span>
-            <h1 id="scene-title" class="scene-title">10F 梯廳・沙發接待區</h1>
+            <span class="brand-kicker">華梵禮儀會館 · 10F</span>
+            <h1 id="scene-title" class="scene-title">10F 空間導覽</h1>
           </div>
-          <button id="btn-info-toggle" class="icon-chip" type="button" title="展開／收合空間簡介" aria-label="展開或收合空間簡介">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M5 8l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
         </div>
-        <p id="scene-desc" class="scene-desc is-collapsed">
-          出梯即可見溫潤大理石主牆與獨立沙發休憩座，沉靜雅緻的飯店式迎賓氛圍。
-        </p>
       </div>
 
       <nav class="top-actions" aria-label="導覽工具">
-        <button id="btn-scenes" class="pill-btn" type="button">
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
-            <rect x="2.5" y="3.5" width="6" height="5.5" rx="1.2" />
-            <rect x="11.5" y="3.5" width="6" height="5.5" rx="1.2" />
-            <rect x="2.5" y="11" width="6" height="5.5" rx="1.2" />
-            <rect x="11.5" y="11" width="6" height="5.5" rx="1.2" />
-          </svg>
-          <span>全部點位</span>
-          <span id="badge-count" class="badge-count">14</span>
-        </button>
-
         <button id="btn-share" class="pill-btn" type="button" title="複製目前視角連結">
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M13 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
@@ -177,26 +158,6 @@
     <!-- Subtle bottom hint pill (auto-fades after first interaction) -->
     <div id="walk-hint" class="walk-hint">
       拖曳環顧 · 點擊地面箭頭或地板前行 · 滾輪縮放
-    </div>
-
-    <!-- Collapsible Scene Drawer -->
-    <div id="scene-drawer-backdrop" class="modal-backdrop is-hidden">
-      <section class="scene-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">
-        <header class="drawer-header">
-          <div>
-            <span class="drawer-kicker">10F ALL WAYPOINTS</span>
-            <h2 id="drawer-heading" class="drawer-title">十樓全區實景導覽點位</h2>
-          </div>
-          <button id="btn-drawer-close" class="icon-chip" type="button" aria-label="關閉點位選單">
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
-            </svg>
-          </button>
-        </header>
-
-        <div id="zone-tabs" class="zone-tabs" role="tablist"></div>
-        <div id="scene-grid" class="scene-grid"></div>
-      </section>
     </div>
 
     <!-- Help Modal -->

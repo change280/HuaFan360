@@ -568,7 +568,7 @@ export class StreetViewEngine {
       this.navGroup.remove(entry.mesh);
       entry.mesh.geometry.dispose();
       entry.mesh.material.dispose();
-      entry.labelEl.remove();
+      entry.labelEl?.remove();
     }
     this.chevronEntries = [];
 
@@ -603,22 +603,25 @@ export class StreetViewEngine {
       mesh.renderOrder = 10;
       this.navGroup.add(mesh);
 
-      // Floating HTML destination pill
-      const labelEl = document.createElement('button');
-      labelEl.type = 'button';
-      labelEl.className = 'sv-nav-pill';
-      labelEl.innerHTML = `<span class="sv-nav-pill-dot"></span><span>${link.label}</span>`;
-      labelEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!this.isTransitioning) this.walkToLink(link);
-      });
-      labelEl.addEventListener('mouseenter', () => {
-        this.hoveredLink = link;
-      });
-      labelEl.addEventListener('mouseleave', () => {
-        if (this.hoveredLink === link) this.hoveredLink = null;
-      });
-      this.labelLayer.appendChild(labelEl);
+      // Floating HTML destination pill (only shown when link has a room number label)
+      let labelEl = null;
+      if (link.label) {
+        labelEl = document.createElement('button');
+        labelEl.type = 'button';
+        labelEl.className = 'sv-nav-pill';
+        labelEl.innerHTML = `<span class="sv-nav-pill-dot"></span><span>${link.label}</span>`;
+        labelEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!this.isTransitioning) this.walkToLink(link);
+        });
+        labelEl.addEventListener('mouseenter', () => {
+          this.hoveredLink = link;
+        });
+        labelEl.addEventListener('mouseleave', () => {
+          if (this.hoveredLink === link) this.hoveredLink = null;
+        });
+        this.labelLayer.appendChild(labelEl);
+      }
 
       this.chevronEntries.push({
         link,
@@ -754,7 +757,7 @@ export class StreetViewEngine {
 
     // Hide old nav pills cleanly during glide
     for (const c of this.chevronEntries) {
-      c.labelEl.style.opacity = '0';
+      if (c.labelEl) c.labelEl.style.opacity = '0';
       c.mesh.visible = false;
     }
 
@@ -920,6 +923,8 @@ export class StreetViewEngine {
         isActive ? 1.0 : 0.86,
         0.18
       );
+
+      if (!entry.labelEl) continue;
 
       // Project 3D position to 2D screen for label pill
       const proj = entry.worldPos.clone().project(this.camera);

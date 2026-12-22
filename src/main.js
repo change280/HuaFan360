@@ -1,4 +1,4 @@
-import { TOUR_NODES, NODE_MAP, ZONES, getPanoUrls } from './data/tourData.js';
+import { NODE_MAP } from './data/tourData.js';
 import { StreetViewEngine } from './engine/StreetViewEngine.js';
 import { Minimap } from './ui/Minimap.js';
 
@@ -7,8 +7,6 @@ const viewerEl = document.getElementById('viewer');
 const navLabelsEl = document.getElementById('nav-labels');
 const loadingEl = document.getElementById('loading-overlay');
 const sceneTitleEl = document.getElementById('scene-title');
-const sceneDescEl = document.getElementById('scene-desc');
-const btnInfoToggle = document.getElementById('btn-info-toggle');
 const minimapWidget = document.getElementById('minimap-widget');
 const minimapBody = document.getElementById('minimap-body');
 const minimapStatus = document.getElementById('minimap-status');
@@ -23,19 +21,13 @@ const btnZoomIn = document.getElementById('btn-zoom-in');
 const btnZoomOut = document.getElementById('btn-zoom-out');
 const btnAutoRotate = document.getElementById('btn-autorotate');
 const btnFullscreen = document.getElementById('btn-fullscreen');
-const btnScenes = document.getElementById('btn-scenes');
 const btnShare = document.getElementById('btn-share');
 const btnHelp = document.getElementById('btn-help');
-const drawerBackdrop = document.getElementById('scene-drawer-backdrop');
-const btnDrawerClose = document.getElementById('btn-drawer-close');
-const zoneTabsEl = document.getElementById('zone-tabs');
-const sceneGridEl = document.getElementById('scene-grid');
 const helpBackdrop = document.getElementById('help-backdrop');
 const btnHelpClose = document.getElementById('btn-help-close');
 const walkHintEl = document.getElementById('walk-hint');
 const toastEl = document.getElementById('toast');
 
-let activeZoneFilter = 'all';
 let lastHashSyncedAt = 0;
 let lastHashString = '';
 let toastTimer = null;
@@ -86,16 +78,13 @@ const engine = new StreetViewEngine(viewerEl, navLabelsEl, {
     loadingEl.classList.toggle('is-hidden', !isLoading);
   },
   onNodeChange(node, variantId) {
-    sceneTitleEl.textContent = node.name;
-    sceneDescEl.textContent = node.description;
+    sceneTitleEl.textContent = node.name || '10F 空間導覽';
     minimap.setActiveNode(node.id);
-    minimapStatus.textContent = `目前位置：${node.shortName}`;
+    minimapStatus.textContent = node.name ? `目前位置：${node.name}` : '點擊任一點位即可移動';
     renderVariantBar(node, variantId);
-    renderSceneGrid();
     syncHash(engine.getViewState(), true);
   },
   onViewChange(state) {
-    // Update compass rose needle (rotates opposite world heading so North points up)
     compassNeedle.style.transform = `rotate(${(-state.worldHeading).toFixed(1)}deg)`;
     minimap.updateFov(state.nodeId, state.worldHeading, state.fov);
     syncHash(state, false);
@@ -132,58 +121,7 @@ function renderVariantBar(node, activeVariantId) {
   }
 }
 
-function renderZoneTabs() {
-  zoneTabsEl.innerHTML = '';
-  for (const z of ZONES) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.role = 'tab';
-    btn.className = `zone-tab ${z.id === activeZoneFilter ? 'is-active' : ''}`;
-    btn.textContent = z.label;
-    btn.addEventListener('click', () => {
-      activeZoneFilter = z.id;
-      renderZoneTabs();
-      renderSceneGrid();
-    });
-    zoneTabsEl.appendChild(btn);
-  }
-}
-
-function renderSceneGrid() {
-  sceneGridEl.innerHTML = '';
-  const filtered =
-    activeZoneFilter === 'all'
-      ? TOUR_NODES
-      : TOUR_NODES.filter((n) => n.zone === activeZoneFilter);
-
-  for (const node of filtered) {
-    const isCurrent = node.id === engine.currentNodeId;
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `scene-card ${isCurrent ? 'is-current' : ''}`;
-    const urls = getPanoUrls(node.pano);
-    card.innerHTML = `
-      <img class="scene-card-thumb" src="${urls.thumb}" onerror="this.onerror=null;this.src='${urls.high}'" alt="${node.name}" loading="lazy" />
-      ${isCurrent ? '<span class="scene-card-badge">目前所在</span>' : ''}
-      <div class="scene-card-body">
-        <h3 class="scene-card-title">${node.name}</h3>
-        <p class="scene-card-desc">${node.description}</p>
-      </div>
-    `;
-    card.addEventListener('click', () => {
-      drawerBackdrop.classList.add('is-hidden');
-      engine.goTo(node.id, { mode: 'teleport' });
-    });
-    sceneGridEl.appendChild(card);
-  }
-}
-
 // HUD Event Listeners
-btnInfoToggle.addEventListener('click', () => {
-  const collapsed = sceneDescEl.classList.toggle('is-collapsed');
-  btnInfoToggle.classList.toggle('is-open', !collapsed);
-});
-
 btnMinimapSize.addEventListener('click', () => {
   minimapWidget.classList.toggle('is-expanded');
 });
@@ -211,17 +149,6 @@ btnFullscreen.addEventListener('click', () => {
   }
 });
 
-btnScenes.addEventListener('click', () => {
-  renderZoneTabs();
-  renderSceneGrid();
-  drawerBackdrop.classList.remove('is-hidden');
-});
-
-btnDrawerClose.addEventListener('click', () => drawerBackdrop.classList.add('is-hidden'));
-drawerBackdrop.addEventListener('click', (e) => {
-  if (e.target === drawerBackdrop) drawerBackdrop.classList.add('is-hidden');
-});
-
 btnHelp.addEventListener('click', () => helpBackdrop.classList.remove('is-hidden'));
 btnHelpClose.addEventListener('click', () => helpBackdrop.classList.add('is-hidden'));
 helpBackdrop.addEventListener('click', (e) => {
@@ -240,7 +167,6 @@ btnShare.addEventListener('click', async () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    drawerBackdrop.classList.add('is-hidden');
     helpBackdrop.classList.add('is-hidden');
   }
 });
@@ -261,7 +187,5 @@ if (window.innerWidth <= 640) {
 }
 
 // Start Tour
-const badgeCountEl = document.getElementById('badge-count');
-if (badgeCountEl) badgeCountEl.textContent = String(TOUR_NODES.length);
 const initial = parseHashState();
 engine.loadInitial(initial.nodeId || 'lobby', initial);

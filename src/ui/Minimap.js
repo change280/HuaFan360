@@ -51,10 +51,10 @@ export class Minimap {
       archGroup
     );
 
-    // Room zones
+    // Room zones (only numbered rooms show labels)
     const rooms = [
       // 1007 Grand Hall (West)
-      { x: 20, y: 52, w: 62, h: 122, rx: 8, label: '1007 大禮廳', lx: 51, ly: 82, cls: 'map-room-hall' },
+      { x: 20, y: 52, w: 62, h: 122, rx: 8, label: '1007', lx: 51, ly: 82, cls: 'map-room-hall' },
       // 1006 Niche Bay
       { x: 138, y: 20, w: 68, h: 86, rx: 10, label: '1006', lx: 172, ly: 72, cls: 'map-room-niche' },
       // 1005 Niche Bay
@@ -66,11 +66,11 @@ export class Minimap {
       // 1002 Private Hall (NE)
       { x: 356, y: 20, w: 44, h: 86, rx: 8, label: '1002', lx: 378, ly: 96, cls: 'map-room-hall' },
       // Pantry
-      { x: 302, y: 84, w: 48, h: 28, rx: 5, label: '茶水', lx: 326, ly: 108, cls: 'map-room-public' },
+      { x: 302, y: 84, w: 48, h: 28, rx: 5, label: '', lx: 326, ly: 108, cls: 'map-room-public' },
       // Main Public Hall Spine
-      { x: 86, y: 114, w: 212, h: 64, rx: 10, label: '公共接待大廳', lx: 196, ly: 128, cls: 'map-room-public' },
-      // Elevator Lobby / Marble Sofa (directly below Pantry)
-      { x: 302, y: 114, w: 50, h: 64, rx: 8, label: '梯廳', lx: 327, ly: 168, cls: 'map-room-public' },
+      { x: 86, y: 114, w: 212, h: 64, rx: 10, label: '', lx: 196, ly: 128, cls: 'map-room-public' },
+      // Elevator Lobby / Marble Sofa
+      { x: 302, y: 114, w: 50, h: 64, rx: 8, label: '', lx: 327, ly: 168, cls: 'map-room-public' },
       // 1009 Niche Bay (South-West)
       { x: 146, y: 184, w: 74, h: 46, rx: 8, label: '1009', lx: 184, ly: 202, cls: 'map-room-niche' },
       // 1010 Niche Bay (South-East)
@@ -79,8 +79,10 @@ export class Minimap {
 
     for (const r of rooms) {
       el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: r.rx, class: r.cls }, archGroup);
-      const t = el('text', { x: r.lx, y: r.ly, class: 'map-room-label' }, archGroup);
-      t.textContent = r.label;
+      if (r.label) {
+        const t = el('text', { x: r.lx, y: r.ly, class: 'map-room-label' }, archGroup);
+        t.textContent = r.label;
+      }
     }
 
     // Scenic window highlight strips along North perimeter
@@ -122,8 +124,10 @@ export class Minimap {
     const dotGroup = el('g', { class: 'minimap-nodes' }, svg);
     for (const node of TOUR_NODES) {
       const g = el('g', { class: 'map-node', 'data-id': node.id, tabindex: '0', role: 'button' }, dotGroup);
-      const title = el('title', {}, g);
-      title.textContent = node.name;
+      if (node.name) {
+        const title = el('title', {}, g);
+        title.textContent = node.name;
+      }
 
       // Invisible hit target for easy tapping
       el('circle', { cx: node.mapPos.x, cy: node.mapPos.y, r: 10, fill: 'transparent' }, g);
