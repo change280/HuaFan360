@@ -211,7 +211,7 @@ export const TOUR_NODES = [
     mapPos: { x: 236, y: 42 },
     links: [
       { to: 'hall-east', yaw: -96, pitch: -15, label: '返回接待大廳（東）' },
-      { to: 'hall-center', yaw: -118, pitch: -15, label: '返回中央接待大廳' },
+      { to: 'pantry', yaw: -118, pitch: -15, label: '前往茶水間' },
     ],
   },
   {
