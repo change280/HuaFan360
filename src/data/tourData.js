@@ -30,7 +30,7 @@ export const TOUR_NODES = [
     northOffset: 5,
     initialYaw: -82,
     initialPitch: -2,
-    mapPos: { x: 374, y: 140 },
+    mapPos: { x: 327, y: 144 },
     links: [
       { to: 'hall-east', yaw: -92, pitch: -14, label: '公共接待大廳' },
       { to: 'niche-1005', yaw: -62, pitch: -14, label: '1005 觀景靈龕區' },
@@ -47,7 +47,7 @@ export const TOUR_NODES = [
     northOffset: 0,
     initialYaw: -55,
     initialPitch: -3,
-    mapPos: { x: 302, y: 140 },
+    mapPos: { x: 266, y: 144 },
     links: [
       { to: 'lobby', yaw: 96, pitch: -14, label: '梯廳沙發區' },
       { to: 'pantry', yaw: 34, pitch: -15, label: '茶水吧檯・1002/1003' },
@@ -66,7 +66,7 @@ export const TOUR_NODES = [
     northOffset: 0,
     initialYaw: 0,
     initialPitch: -3,
-    mapPos: { x: 222, y: 140 },
+    mapPos: { x: 204, y: 144 },
     links: [
       { to: 'hall-east', yaw: 86, pitch: -14, label: '接待大廳（東側）' },
       { to: 'pantry', yaw: 58, pitch: -14, label: '前往茶水吧檯區' },
@@ -87,7 +87,7 @@ export const TOUR_NODES = [
     northOffset: 5,
     initialYaw: -85,
     initialPitch: -2,
-    mapPos: { x: 146, y: 140 },
+    mapPos: { x: 142, y: 144 },
     links: [
       { to: 'hall-center', yaw: 76, pitch: -14, label: '中央接待大廳' },
       { to: 'niche-1006-west', yaw: -4, pitch: -15, label: '1006 靈龕區' },
@@ -105,7 +105,7 @@ export const TOUR_NODES = [
     northOffset: 175,
     initialYaw: 78,
     initialPitch: -2,
-    mapPos: { x: 96, y: 140 },
+    mapPos: { x: 96, y: 144 },
     links: [
       { to: 'room-1007', yaw: 78, pitch: -15, label: '進入 1007 大禮廳' },
       { to: 'hall-west', yaw: -82, pitch: -14, label: '返回公共接待大廳' },

@@ -68,9 +68,9 @@ export class Minimap {
       // Pantry
       { x: 302, y: 84, w: 48, h: 28, rx: 5, label: '茶水', lx: 326, ly: 108, cls: 'map-room-public' },
       // Main Public Hall Spine
-      { x: 86, y: 114, w: 264, h: 64, rx: 10, label: '公共接待大廳', lx: 222, ly: 128, cls: 'map-room-public' },
-      // Elevator Lobby / Marble Sofa
-      { x: 352, y: 114, w: 48, h: 64, rx: 8, label: '梯廳', lx: 376, ly: 168, cls: 'map-room-public' },
+      { x: 86, y: 114, w: 212, h: 64, rx: 10, label: '公共接待大廳', lx: 196, ly: 128, cls: 'map-room-public' },
+      // Elevator Lobby / Marble Sofa (directly below Pantry)
+      { x: 302, y: 114, w: 50, h: 64, rx: 8, label: '梯廳', lx: 327, ly: 168, cls: 'map-room-public' },
       // 1009 Niche Bay (South-West)
       { x: 146, y: 184, w: 74, h: 46, rx: 8, label: '1009', lx: 184, ly: 202, cls: 'map-room-niche' },
       // 1010 Niche Bay (South-East)
