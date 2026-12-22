@@ -33,7 +33,7 @@ export const TOUR_NODES = [
     mapPos: { x: 374, y: 140 },
     links: [
       { to: 'hall-east', yaw: -92, pitch: -14, label: '公共接待大廳' },
-      { to: 'pantry', yaw: -62, pitch: -14, label: '茶水吧檯・1002/1003' },
+      { to: 'niche-1005', yaw: -62, pitch: -14, label: '1005 觀景靈龕區' },
       { to: 'niche-1010', yaw: -130, pitch: -14, label: '進入 1010 靈龕區' },
     ],
   },
