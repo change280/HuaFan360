@@ -56,15 +56,17 @@ export class Minimap {
       // 1007 Grand Hall (West)
       { x: 20, y: 52, w: 62, h: 122, rx: 8, label: '1007 大禮廳', lx: 51, ly: 82, cls: 'map-room-hall' },
       // 1006 Niche Bay
-      { x: 138, y: 20, w: 72, h: 86, rx: 10, label: '1006', lx: 174, ly: 72, cls: 'map-room-niche' },
+      { x: 138, y: 20, w: 68, h: 86, rx: 10, label: '1006', lx: 172, ly: 72, cls: 'map-room-niche' },
       // 1005 Niche Bay
-      { x: 218, y: 20, w: 58, h: 86, rx: 10, label: '1005', lx: 247, ly: 72, cls: 'map-room-niche' },
-      // 1003 Niche Bay
-      { x: 282, y: 20, w: 64, h: 62, rx: 8, label: '1003', lx: 314, ly: 66, cls: 'map-room-niche' },
+      { x: 212, y: 20, w: 50, h: 86, rx: 10, label: '1005', lx: 237, ly: 72, cls: 'map-room-niche' },
+      // 1004 Niche Bay (Separate room)
+      { x: 268, y: 20, w: 38, h: 60, rx: 7, label: '1004', lx: 287, ly: 66, cls: 'map-room-niche' },
+      // 1003 Niche Bay (Separate room)
+      { x: 312, y: 20, w: 38, h: 60, rx: 7, label: '1003', lx: 331, ly: 66, cls: 'map-room-niche' },
       // 1002 Private Hall (NE)
-      { x: 352, y: 20, w: 48, h: 86, rx: 8, label: '1002', lx: 376, ly: 96, cls: 'map-room-hall' },
+      { x: 356, y: 20, w: 44, h: 86, rx: 8, label: '1002', lx: 378, ly: 96, cls: 'map-room-hall' },
       // Pantry
-      { x: 306, y: 84, w: 44, h: 28, rx: 5, label: '茶水', lx: 328, ly: 108, cls: 'map-room-public' },
+      { x: 302, y: 84, w: 48, h: 28, rx: 5, label: '茶水', lx: 326, ly: 108, cls: 'map-room-public' },
       // Main Public Hall Spine
       { x: 86, y: 114, w: 264, h: 64, rx: 10, label: '公共接待大廳', lx: 222, ly: 128, cls: 'map-room-public' },
       // Elevator Lobby / Marble Sofa

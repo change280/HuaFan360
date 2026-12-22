@@ -261,5 +261,7 @@ if (window.innerWidth <= 640) {
 }
 
 // Start Tour
+const badgeCountEl = document.getElementById('badge-count');
+if (badgeCountEl) badgeCountEl.textContent = String(TOUR_NODES.length);
 const initial = parseHashState();
 engine.loadInitial(initial.nodeId || 'lobby', initial);

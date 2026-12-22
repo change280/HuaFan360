@@ -2,7 +2,7 @@
  * 華梵禮儀會館 10F 完整 360° 空間導覽圖譜
  *
  * 座標系約定 (World Coordinate System):
- * - 0°   (North / SVG 上方): 面向景觀窗側（茶水吧檯、1005、1006、1003、1002）
+ * - 0°   (North / SVG 上方): 面向景觀窗側（茶水吧檯、1006、1005、1004、1003、1002）
  * - 90°  (East  / SVG 右側): 面向電梯梯廳、大理石沙發區（p01）
  * - 180° (South / SVG 下方): 面向 1009 / 1010 靈龕區
  * - 270° (West  / SVG 左側): 面向 1007 大禮廳（富貴廳）
@@ -34,6 +34,7 @@ export const TOUR_NODES = [
     links: [
       { to: 'hall-east', yaw: -92, pitch: -14, label: '公共接待大廳' },
       { to: 'pantry', yaw: -62, pitch: -14, label: '茶水吧檯・1002/1003' },
+      { to: 'niche-1010', yaw: -130, pitch: -14, label: '進入 1010 靈龕區' },
     ],
   },
   {
@@ -50,7 +51,7 @@ export const TOUR_NODES = [
     links: [
       { to: 'lobby', yaw: 96, pitch: -14, label: '梯廳沙發區' },
       { to: 'pantry', yaw: 34, pitch: -15, label: '茶水吧檯・1002/1003' },
-      { to: 'niche-1005-entry', yaw: 4, pitch: -15, label: '1005 靈龕區' },
+      { to: 'niche-1005', yaw: 4, pitch: -15, label: '1005 觀景靈龕區' },
       { to: 'hall-center', yaw: -74, pitch: -14, label: '中央茶點接待區' },
       { to: 'niche-1010', yaw: -145, pitch: -15, label: '1010 靈龕區' },
     ],
@@ -67,29 +68,13 @@ export const TOUR_NODES = [
     initialPitch: -3,
     mapPos: { x: 222, y: 140 },
     links: [
-      { to: 'hall-east', yaw: 84, pitch: -14, label: '接待大廳（東側）' },
-      { to: 'hall-west', yaw: -86, pitch: -14, label: '接待大廳（西側）' },
-      { to: 'niche-1005-entry', yaw: 42, pitch: -15, label: '1005 靈龕區' },
+      { to: 'hall-east', yaw: 86, pitch: -14, label: '接待大廳（東側）' },
+      { to: 'pantry', yaw: 58, pitch: -14, label: '前往茶水吧檯區' },
+      { to: 'niche-1005', yaw: 32, pitch: -15, label: '1005 觀景靈龕區' },
       { to: 'niche-1006-east', yaw: -38, pitch: -15, label: '1006 靈龕區' },
-      { to: 'hall-south', yaw: -158, pitch: -16, label: '1009 / 1010 入口' },
-    ],
-  },
-  {
-    id: 'hall-south',
-    pano: 'p14',
-    name: '南側廊道・1009／1010 入口',
-    shortName: '1009/1010 入口',
-    zone: 'public',
-    description: '鄰近 1009 與 1010 靈龕區的獨立廊道轉角，保有適度隱私與柔和燈光。',
-    northOffset: 0,
-    initialYaw: -150,
-    initialPitch: -2,
-    mapPos: { x: 222, y: 174 },
-    links: [
-      { to: 'hall-center', yaw: 0, pitch: -15, label: '中央接待大廳' },
-      { to: 'niche-1009', yaw: -132, pitch: -15, label: '進入 1009 靈龕區' },
-      { to: 'niche-1010', yaw: 168, pitch: -15, label: '進入 1010 靈龕區' },
-      { to: 'hall-west', yaw: -88, pitch: -14, label: '前往 1007 方向' },
+      { to: 'hall-west', yaw: -86, pitch: -14, label: '接待大廳（西側）' },
+      { to: 'niche-1009', yaw: -135, pitch: -15, label: '進入 1009 靈龕區' },
+      { to: 'niche-1010', yaw: -175, pitch: -15, label: '進入 1010 靈龕區' },
     ],
   },
   {
@@ -148,17 +133,18 @@ export const TOUR_NODES = [
   {
     id: 'pantry',
     pano: 'p21',
-    name: '茶水吧檯・1002／1003 廊廳',
+    name: '茶水吧檯・1002／1003／1004 廊廳',
     shortName: '茶水吧檯區',
     zone: 'public',
-    description: '備有全自動咖啡機、淨飲水與茶具收納的明亮吧檯，連接 1002 獨立禮廳與 1003 靈龕區。',
+    description: '備有全自動咖啡機、淨飲水與茶具收納的明亮吧檯，連接 1002 獨立禮廳與 1003／1004 靈龕區。',
     northOffset: -15,
     initialYaw: 12,
     initialPitch: -2,
-    mapPos: { x: 332, y: 92 },
+    mapPos: { x: 326, y: 94 },
     links: [
       { to: 'hall-east', yaw: -72, pitch: -14, label: '返回公共接待大廳' },
-      { to: 'niche-1003-east', yaw: 2, pitch: -15, label: '進入 1003 靈龕區' },
+      { to: 'niche-1004', yaw: -26, pitch: -15, label: '進入 1004 靈龕區' },
+      { to: 'niche-1003', yaw: 4, pitch: -15, label: '進入 1003 靈龕區' },
       { to: 'room-1002', yaw: 122, pitch: -15, label: '進入 1002 獨立禮廳' },
     ],
   },
@@ -183,52 +169,33 @@ export const TOUR_NODES = [
     ],
   },
   {
-    id: 'niche-1003-east',
+    id: 'niche-1003',
     pano: 'p20',
-    name: '1003 共享靈龕區（東側）',
-    shortName: '1003 靈龕（東）',
+    name: '1003 共享靈龕區',
+    shortName: '1003 靈龕區',
     zone: 'niche',
-    description: '溫潤木質格柵屏風區隔的獨立靈龕空間，配備柔和內嵌光與高樓窗景。',
+    description: '溫潤木質格柵屏風區隔的獨立靈龕隔間，配備柔和內嵌光與高樓窗景。',
     northOffset: 70,
     initialYaw: -70,
     initialPitch: -2,
-    mapPos: { x: 326, y: 42 },
+    mapPos: { x: 332, y: 42 },
     links: [
       { to: 'pantry', yaw: 105, pitch: -15, label: '返回茶水吧檯' },
-      { to: 'niche-1003-west', yaw: 142, pitch: -15, label: '1003 靈龕（西側）' },
     ],
   },
   {
-    id: 'niche-1003-west',
+    id: 'niche-1004',
     pano: 'p19',
-    name: '1003 共享靈龕區（西側）',
-    shortName: '1003 靈龕（西）',
+    name: '1004 共享靈龕區',
+    shortName: '1004 靈龕區',
     zone: 'niche',
-    description: '弧形排列的現代牌位與追思螢幕設計，結合自然採光窗台，氛圍溫暖莊重。',
+    description: '獨立隔間設計的弧形現代牌位與追思螢幕空間，結合自然採光窗台，氛圍溫暖莊重。',
     northOffset: -85,
     initialYaw: 78,
     initialPitch: -2,
     mapPos: { x: 288, y: 42 },
     links: [
       { to: 'pantry', yaw: -95, pitch: -15, label: '返回茶水吧檯' },
-      { to: 'niche-1003-east', yaw: -125, pitch: -15, label: '1003 靈龕（東側）' },
-    ],
-  },
-  {
-    id: 'niche-1005-entry',
-    pano: 'p17',
-    name: '1005 靈龕區・入口玄關',
-    shortName: '1005 入口',
-    zone: 'niche',
-    description: '以弧形長虹玻璃屏風營造半透光私密感，內設親友圓桌與柔和照明。',
-    northOffset: -75,
-    initialYaw: 68,
-    initialPitch: -2,
-    mapPos: { x: 256, y: 92 },
-    links: [
-      { to: 'niche-1005', yaw: 72, pitch: -15, label: '深入 1005 觀景區' },
-      { to: 'hall-east', yaw: -102, pitch: -14, label: '返回接待大廳（東）' },
-      { to: 'hall-center', yaw: -122, pitch: -14, label: '前往中央大廳' },
     ],
   },
   {
@@ -241,9 +208,10 @@ export const TOUR_NODES = [
     northOffset: -85,
     initialYaw: 75,
     initialPitch: -2,
-    mapPos: { x: 244, y: 42 },
+    mapPos: { x: 236, y: 42 },
     links: [
-      { to: 'niche-1005-entry', yaw: -96, pitch: -15, label: '返回 1005 入口' },
+      { to: 'hall-east', yaw: -96, pitch: -15, label: '返回接待大廳（東）' },
+      { to: 'hall-center', yaw: -118, pitch: -15, label: '返回中央接待大廳' },
     ],
   },
   {
@@ -308,7 +276,7 @@ export const TOUR_NODES = [
     mapPos: { x: 184, y: 212 },
     links: [
       { to: 'hall-west', yaw: 76, pitch: -15, label: '前往接待大廳（西）' },
-      { to: 'hall-south', yaw: 140, pitch: -15, label: '返回中央大廳方向' },
+      { to: 'hall-center', yaw: 140, pitch: -15, label: '返回中央接待大廳' },
     ],
   },
   {
@@ -323,7 +291,7 @@ export const TOUR_NODES = [
     initialPitch: -2,
     mapPos: { x: 266, y: 212 },
     links: [
-      { to: 'hall-south', yaw: 76, pitch: -15, label: '前往中央大廳方向' },
+      { to: 'hall-center', yaw: 76, pitch: -15, label: '返回中央接待大廳' },
       { to: 'hall-east', yaw: 146, pitch: -15, label: '前往接待大廳（東）' },
     ],
   },
