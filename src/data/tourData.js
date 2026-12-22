@@ -86,6 +86,7 @@ export const TOUR_NODES = [
     links: [
       { to: 'room-1007', yaw: 78, pitch: -15, label: '1007' },
       { to: 'hall-west', yaw: -82, pitch: -14, label: '' },
+      { to: 'niche-1009', yaw: -36, pitch: -15, label: '1009' },
     ],
   },
   {
