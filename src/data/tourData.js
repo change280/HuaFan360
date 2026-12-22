@@ -72,7 +72,7 @@ export const TOUR_NODES = [
       { to: 'hall-center', yaw: 76, pitch: -14, label: '' },
       { to: 'niche-1006', yaw: -4, pitch: -15, label: '1006' },
       { to: 'hall-1007-entry', yaw: -96, pitch: -14, label: '' },
-      { to: 'niche-1009', yaw: 126, pitch: -15, label: '1009' },
+      { to: 'niche-1010', yaw: 126, pitch: -15, label: '1010' },
     ],
   },
   {
