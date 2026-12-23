@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { NODE_MAP, getPanoUrls } from '../data/tourData.js';
+import { NODE_MAP, PANO_LEVEL, getPanoUrls } from '../data/tourData.js';
 
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
@@ -198,6 +198,7 @@ export class StreetViewEngine {
       depthWrite: false,
     });
     this.sphereA = new THREE.Mesh(geoA, this.matA);
+    this.sphereA.rotation.order = 'YXZ';
     this.sphereA.renderOrder = 0;
     this.scene.add(this.sphereA);
 
@@ -211,6 +212,7 @@ export class StreetViewEngine {
       depthWrite: false,
     });
     this.sphereB = new THREE.Mesh(geoB, this.matB);
+    this.sphereB.rotation.order = 'YXZ';
     this.sphereB.renderOrder = 1;
     this.sphereB.visible = false;
     this.scene.add(this.sphereB);
@@ -632,6 +634,11 @@ export class StreetViewEngine {
     }
   }
 
+  _applySphereLevel(sphere, panoKey, yawOffsetRad = 0) {
+    const lvl = PANO_LEVEL[panoKey] || { rx: 0, rz: 0 };
+    sphere.rotation.set(lvl.rx * DEG2RAD, yawOffsetRad, lvl.rz * DEG2RAD, 'YXZ');
+  }
+
   async loadInitial(nodeId, options = {}) {
     const node = NODE_MAP[nodeId] || NODE_MAP['lobby'];
     this.currentNodeId = node.id;
@@ -660,6 +667,7 @@ export class StreetViewEngine {
 
       this.matA.map = initialTex;
       this.matA.needsUpdate = true;
+      this._applySphereLevel(this.sphereA, node.pano, 0);
       this._rebuildNavChevrons(node);
       this.callbacks.onNodeChange?.(node, this.currentVariantId);
       this.callbacks.onTextureInfo?.(this.getActiveTextureInfo());
@@ -749,8 +757,8 @@ export class StreetViewEngine {
         ? startYaw + angleDiffDeg(options.walkYaw, startYaw) * 0.42
         : startYaw;
 
-    // Align sphereB so that `arrivalYaw` appears directly in front of `midYaw`
-    this.sphereB.rotation.y = (arrivalYaw - midYaw) * DEG2RAD;
+    // Align sphereB so that `arrivalYaw` appears directly in front of `midYaw` (with horizon leveled first)
+    this._applySphereLevel(this.sphereB, targetPano, (arrivalYaw - midYaw) * DEG2RAD);
 
     const duration = mode === 'walk' ? 540 : 420;
     const startTime = performance.now();
@@ -796,7 +804,7 @@ export class StreetViewEngine {
     this.matB.map = nextTex;
     this.matB.opacity = 0;
     this.matB.needsUpdate = true;
-    this.sphereB.rotation.y = 0;
+    this._applySphereLevel(this.sphereB, variant.pano, 0);
     this.sphereB.visible = true;
 
     this.currentVariantId = variant.id;
@@ -867,9 +875,10 @@ export class StreetViewEngine {
   _finishTransition(tr) {
     this.matA.map = tr.nextTex;
     this.matA.needsUpdate = true;
+    this._applySphereLevel(this.sphereA, tr.targetPano, 0);
     this.sphereB.visible = false;
     this.matB.opacity = 0;
-    this.sphereB.rotation.y = 0;
+    this.sphereB.rotation.set(0, 0, 0, 'YXZ');
 
     if (tr.mode !== 'variant') {
       this.currentNodeId = tr.targetNode.id;

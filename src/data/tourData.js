@@ -203,6 +203,26 @@ export const TOUR_NODES = [
 
 export const NODE_MAP = Object.fromEntries(TOUR_NODES.map((n) => [n.id, n]));
 
+// 各全景圖的水平校準角度（度），消除三腳架微小傾斜讓牆面與門框保持垂直
+export const PANO_LEVEL = {
+  p01: { rx: -0.46, rz: -1.17 },
+  p02: { rx: -0.16, rz: -1.09 },
+  p03: { rx: -0.57, rz: -0.38 },
+  p04: { rx: -0.64, rz: -0.80 },
+  p05: { rx: -0.46, rz: -0.84 },
+  p06: { rx: -0.51, rz: -1.87 },
+  p07: { rx: 0.01, rz: -1.22 },
+  p09: { rx: -0.37, rz: -1.59 },
+  p11: { rx: -0.18, rz: -0.38 },
+  p12: { rx: -0.27, rz: -0.56 },
+  p15: { rx: -0.58, rz: -1.56 },
+  p16: { rx: -0.07, rz: -1.14 },
+  p18: { rx: 0.08, rz: -1.08 },
+  p19: { rx: 0.58, rz: -0.65 },
+  p20: { rx: -0.03, rz: -1.84 },
+  p21: { rx: 0.10, rz: -1.59 },
+};
+
 export function getPanoUrls(panoKey) {
   return {
     low: `./panos/low/${panoKey}.webp`,
