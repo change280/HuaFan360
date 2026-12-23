@@ -71,22 +71,8 @@ export const TOUR_NODES = [
     links: [
       { to: 'hall-center', yaw: 76, pitch: -14, label: '' },
       { to: 'niche-1006', yaw: -4, pitch: -15, label: '1006' },
-      { to: 'hall-1007-entry', yaw: -96, pitch: -14, label: '' },
+      { to: 'room-1007', yaw: -96, pitch: -14, label: '1007' },
       { to: 'niche-1010', yaw: 126, pitch: -15, label: '1010' },
-    ],
-  },
-  {
-    id: 'hall-1007-entry',
-    pano: 'p13',
-    name: '',
-    northOffset: 175,
-    initialYaw: 78,
-    initialPitch: -2,
-    mapPos: { x: 96, y: 144 },
-    links: [
-      { to: 'room-1007', yaw: 78, pitch: -15, label: '1007' },
-      { to: 'hall-west', yaw: -82, pitch: -14, label: '' },
-      { to: 'niche-1009', yaw: -36, pitch: -15, label: '1009' },
     ],
   },
   {
@@ -102,7 +88,7 @@ export const TOUR_NODES = [
       { id: 'ceremony', pano: 'p12', label: '遮光儀式' },
     ],
     links: [
-      { to: 'hall-1007-entry', yaw: -116, pitch: -14, label: '' },
+      { to: 'hall-west', yaw: -116, pitch: -14, label: '' },
     ],
   },
   {
