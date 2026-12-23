@@ -183,8 +183,8 @@ export const TOUR_NODES = [
     initialPitch: -2,
     mapPos: { x: 172, y: 42 },
     links: [
-      { to: 'hall-center', yaw: -74, pitch: -15, label: '' },
-      { to: 'hall-west', yaw: -112, pitch: -15, label: '' },
+      { to: 'hall-center', yaw: -112, pitch: -15, label: '' },
+      { to: 'hall-west', yaw: -62, pitch: -15, label: '' },
     ],
   },
   {
