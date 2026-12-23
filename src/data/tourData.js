@@ -226,6 +226,7 @@ export const PANO_LEVEL = {
 export function getPanoUrls(panoKey) {
   return {
     low: `./panos/low/${panoKey}.webp`,
+    mobile: `./panos/mobile/${panoKey}.webp`,
     high: `./panos/high/${panoKey}.webp`,
     thumb: `./panos/thumb/${panoKey}.webp`,
   };

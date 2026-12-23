@@ -188,6 +188,12 @@ export class StreetViewEngine {
     this.container.appendChild(this.renderer.domElement);
 
     this.maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.maxTextureSize = this.renderer.capabilities.maxTextureSize || 4096;
+    this.isMobile =
+      /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
+      this.maxTextureSize < 12000;
+    this.highResKey = this.isMobile ? 'mobile' : 'high';
+    this.maxCachedHighTextures = this.isMobile ? 3 : 6;
     this.textureLoader = new THREE.TextureLoader();
 
     // Primary sphere (radius 500, inverted inward)
@@ -514,23 +520,55 @@ export class StreetViewEngine {
     }
   }
 
-  async _loadTexture(panoKey, res = 'high', customUrl = null) {
-    const cacheKey = customUrl ? `url:${customUrl}` : `${panoKey}:${res}`;
-    const existing = this.textureCache.get(cacheKey);
-    if (existing) return existing;
+  _evictOldTextures() {
+    const protectedSet = new Set([this.matA?.map, this.matB?.map]);
+    const highKeys = [];
+    for (const [key, val] of this.textureCache.entries()) {
+      if (val && !(val instanceof Promise) && !key.endsWith(':low')) {
+        highKeys.push(key);
+      }
+    }
+    while (highKeys.length > this.maxCachedHighTextures) {
+      const oldestKey = highKeys.shift();
+      const tex = this.textureCache.get(oldestKey);
+      if (tex && !protectedSet.has(tex)) {
+        tex.dispose();
+        this.textureCache.delete(oldestKey);
+      }
+    }
+  }
 
-    const url = customUrl || getPanoUrls(panoKey)[res];
+  async _loadTexture(panoKey, res = 'high', customUrl = null) {
+    const effectiveRes = res === 'high' ? this.highResKey : res;
+    const cacheKey = customUrl ? `url:${customUrl}` : `${panoKey}:${effectiveRes}`;
+    const existing = this.textureCache.get(cacheKey);
+    if (existing) {
+      // Refresh LRU position
+      this.textureCache.delete(cacheKey);
+      this.textureCache.set(cacheKey, existing);
+      return existing;
+    }
+
+    const url = customUrl || getPanoUrls(panoKey)[effectiveRes];
     const promise = new Promise((resolve, reject) => {
       this.textureLoader.load(
         url,
         (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = this.maxAnisotropy;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = true;
+          tex.anisotropy = this.isMobile ? 2 : this.maxAnisotropy;
+          if (this.isMobile) {
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+          } else {
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = true;
+          }
           tex.needsUpdate = true;
+          this.textureCache.delete(cacheKey);
           this.textureCache.set(cacheKey, tex);
+          this._evictOldTextures();
           resolve(tex);
         },
         undefined,
@@ -547,20 +585,21 @@ export class StreetViewEngine {
   _preloadNeighbors(nodeId) {
     const node = NODE_MAP[nodeId];
     if (!node) return;
-    // Preload variants of current room first (skip heavy compare-only custom URLs until clicked)
-    if (node.variants) {
+    // On mobile, only preload lightweight 1K previews to stay well below iOS WKWebView RAM limits
+    if (node.variants && !this.isMobile) {
       for (const v of node.variants) {
         if (!v.url) {
           this._loadTexture(v.pano, 'high').catch(() => {});
         }
       }
     }
-    // Preload connected neighbor high-res textures in background
     for (const link of node.links || []) {
       const target = NODE_MAP[link.to];
       if (!target) continue;
       this._loadTexture(target.pano, 'low').catch(() => {});
-      this._loadTexture(target.pano, 'high').catch(() => {});
+      if (!this.isMobile) {
+        this._loadTexture(target.pano, 'high').catch(() => {});
+      }
     }
   }
 
@@ -720,7 +759,7 @@ export class StreetViewEngine {
     this._clearHover();
 
     // Use cached high-res immediately if preloaded, otherwise grab low-res right away
-    const highCached = this.textureCache.get(`${targetPano}:high`);
+    const highCached = this.textureCache.get(`${targetPano}:${this.highResKey}`);
     let nextTex;
     let upgradedAlready = false;
 
