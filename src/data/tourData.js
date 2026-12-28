@@ -223,11 +223,15 @@ export const PANO_LEVEL = {
   p21: { rx: 0.10, rz: -1.59 },
 };
 
+// 版本號用於強制突破手機／LINE 瀏覽器快取；GitHub Actions 每次部署也會自動替換為最新 commit SHA
+export const ASSET_VERSION = '20261228';
+
 export function getPanoUrls(panoKey) {
+  const v = encodeURIComponent(ASSET_VERSION);
   return {
-    low: `./panos/low/${panoKey}.webp`,
-    mobile: `./panos/mobile/${panoKey}.webp`,
-    high: `./panos/high/${panoKey}.webp`,
-    thumb: `./panos/thumb/${panoKey}.webp`,
+    low: `./panos/low/${panoKey}.webp?v=${v}`,
+    mobile: `./panos/mobile/${panoKey}.webp?v=${v}`,
+    high: `./panos/high/${panoKey}.webp?v=${v}`,
+    thumb: `./panos/thumb/${panoKey}.webp?v=${v}`,
   };
 }

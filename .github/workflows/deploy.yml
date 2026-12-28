@@ -19,11 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Stage static site files
+      - name: Stage static site files with auto cache-busting
         run: |
           mkdir -p _site
           cp index.html _site/
           cp -R src vendor panos assets _site/
+          VER="${GITHUB_SHA::8}"
+          sed -i "s/ASSET_VERSION = '[^']*'/ASSET_VERSION = '${VER}'/g" _site/src/data/tourData.js
+          sed -i "s/?v=[^\"']*/?v=${VER}/g" _site/index.html
+          sed -i "s/tourData\.js/tourData.js?v=${VER}/g" _site/src/main.js _site/src/engine/StreetViewEngine.js _site/src/ui/Minimap.js
+          sed -i "s/StreetViewEngine\.js/StreetViewEngine.js?v=${VER}/g" _site/src/main.js
+          sed -i "s/Minimap\.js/Minimap.js?v=${VER}/g" _site/src/main.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
